@@ -1,0 +1,179 @@
+[
+  {
+    "name": "production_logs",
+    "fields": [
+      {
+        "name": "id",
+        "type": "text",
+        "description": "レコードID（UUID）"
+      },
+      {
+        "name": "work_date",
+        "type": "text",
+        "description": "稼働日（YYYY-MM-DD）"
+      },
+      {
+        "name": "line",
+        "type": "text",
+        "description": "生産ライン（包装機／手詰め／液物）"
+      },
+      {
+        "name": "product",
+        "type": "text",
+        "description": "品名（品番 code）"
+      },
+      {
+        "name": "prep_staff",
+        "type": "text",
+        "description": "仕込担当者"
+      },
+      {
+        "name": "round_no",
+        "type": "number",
+        "description": "仕込み回数"
+      },
+      {
+        "name": "lot",
+        "type": "text",
+        "description": "ロット"
+      },
+      {
+        "name": "quantity",
+        "type": "number",
+        "description": "生産数"
+      },
+      {
+        "name": "operator",
+        "type": "text",
+        "description": "作業者"
+      },
+      {
+        "name": "start_time",
+        "type": "text",
+        "description": "開始時刻（HH:MM）"
+      },
+      {
+        "name": "end_time",
+        "type": "text",
+        "description": "終了時刻（HH:MM）"
+      },
+      {
+        "name": "note",
+        "type": "text",
+        "description": "備考"
+      },
+      {
+        "name": "status",
+        "type": "text",
+        "description": "状態"
+      },
+      {
+        "name": "good_qty",
+        "type": "number",
+        "description": "良品数（旧項目）"
+      },
+      {
+        "name": "defect_qty",
+        "type": "number",
+        "description": "不良数（旧項目）"
+      },
+      {
+        "name": "defect_reason",
+        "type": "text",
+        "description": "不良理由（旧項目）"
+      }
+    ]
+  },
+  {
+    "name": "product_master",
+    "fields": [
+      {
+        "name": "id",
+        "type": "text",
+        "description": "レコードID（UUID）"
+      },
+      {
+        "name": "code",
+        "type": "text",
+        "description": "品番（管理番号。例: 001）"
+      },
+      {
+        "name": "line",
+        "type": "text",
+        "description": "生産ライン（包装機／手詰め／液物／その他）",
+        "options": [
+          "包装機",
+          "手詰め",
+          "液物",
+          "その他"
+        ]
+      },
+      {
+        "name": "name",
+        "type": "text",
+        "description": "品名（例: イチバン）"
+      },
+      {
+        "name": "active",
+        "type": "bool",
+        "description": "有効／無効"
+      }
+    ]
+  },
+  {
+    "name": "product_targets",
+    "fields": [
+      {
+        "name": "id",
+        "type": "text",
+        "description": "ID"
+      },
+      {
+        "name": "work_date",
+        "type": "text",
+        "description": "対象日（YYYY-MM-DD）"
+      },
+      {
+        "name": "line",
+        "type": "text",
+        "description": "生産ライン",
+        "options": [
+          "包装機",
+          "手詰め",
+          "液物",
+          "その他"
+        ]
+      },
+      {
+        "name": "product",
+        "type": "text",
+        "description": "品名マスタの品番（code）"
+      },
+      {
+        "name": "staff",
+        "type": "text",
+        "description": "担当",
+        "options": [
+          "水口",
+          "飯塚",
+          "千田"
+        ]
+      },
+      {
+        "name": "target_qty",
+        "type": "number",
+        "description": "目標生産数"
+      },
+      {
+        "name": "actual_qty",
+        "type": "number",
+        "description": "実績生産数"
+      },
+      {
+        "name": "reason",
+        "type": "text",
+        "description": "目標未達成の理由（任意）"
+      }
+    ]
+  }
+]

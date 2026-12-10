@@ -1,0 +1,67 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<meta name="robots" content="noindex">
+<title>アプリのダウンロード用QR | 生産数記録</title>
+<meta name="theme-color" content="#0f5f9c">
+<link rel="stylesheet" href="css/style.css">
+</head>
+<body class="install-page">
+<a class="skip-link" href="#main">本文へスキップ</a>
+
+<header class="app-header">
+  <div class="brand">
+    <span class="brand-mark" aria-hidden="true">▤</span>
+    <div class="brand-text">
+      <h1>アプリのダウンロード</h1>
+      <p class="brand-sub">QRコード</p>
+    </div>
+  </div>
+  <div class="header-meta">
+    <a class="chip" href="index.html">入力画面へ戻る</a>
+  </div>
+</header>
+
+<main id="main">
+  <section class="card qr-card" aria-labelledby="qrHeading">
+    <h2 id="qrHeading" class="view-title">スマホで読み取ってアプリを追加</h2>
+
+    <p class="warn-box" id="qrWarn" role="alert" hidden></p>
+
+    <div class="qr-layout">
+      <div class="qr-box">
+        <canvas id="qrCanvas" width="280" height="280" aria-label="アプリのURLを表すQRコード" role="img"></canvas>
+        <p class="qr-fallback" id="qrFallback" hidden>QRコードを表示できませんでした。下のURLを直接開いてください。</p>
+      </div>
+
+      <div class="qr-info">
+        <p class="qr-label">QRコードの中身（アプリのURL）</p>
+        <p class="qr-url" id="appUrl">—</p>
+        <div class="qr-actions">
+          <button type="button" class="primary-btn" id="btnDownloadPng">QRをPNGで保存</button>
+          <button type="button" class="ghost-btn" id="btnCopyUrl">URLをコピー</button>
+        </div>
+        <p class="qr-status" id="copyStatus" role="status" aria-live="polite"></p>
+      </div>
+    </div>
+  </section>
+
+  <section class="card qr-card" aria-labelledby="stepsHeading">
+    <h2 id="stepsHeading" class="panel-title">スマホでの追加手順</h2>
+    <ol class="qr-steps">
+      <li>スマホのカメラでQRコードを読み取り、表示されたURLを開きます。</li>
+      <li><strong>iPhone（Safari）</strong>：画面下の共有ボタン <span aria-hidden="true">⤴</span> →「ホーム画面に追加」→「追加」</li>
+      <li><strong>Android（Chrome）</strong>：画面下の「追加する」、またはメニュー ⋮ →「アプリをインストール」</li>
+      <li>ホーム画面のアイコン「生産数記録」から起動します。</li>
+    </ol>
+    <p class="qr-note">ホーム画面に追加したアプリも、ブラウザ版と同じデータを使います（インストールしても記録は端末に分かれません）。</p>
+  </section>
+</main>
+
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+<script src="js/install-qr.js"></script>
+</body>
+</html>
