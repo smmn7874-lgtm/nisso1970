@@ -10,12 +10,13 @@
    ========================================================= */
 'use strict';
 
-var CACHE_NAME = 'prodlog-shell-v2';
+var CACHE_NAME = 'prodlog-shell-v3';
 
 var SHELL_ASSETS = [
   './',
   './index.html',
   './css/style.css',
+  './js/config.js',
   './js/api.js',
   './js/app.js',
   './js/pwa.js',
