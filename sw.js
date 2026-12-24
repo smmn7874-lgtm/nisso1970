@@ -5,12 +5,12 @@
      つながっているときは必ず最新版を使い、取得できたものをキャッシュに保存する。
      オフラインのときだけキャッシュから表示する。
      （キャッシュ優先にすると、画面を更新したのに古いJSが動く事故が起きるため）
-   - Table API (tables/...) や /files/ など動的リクエストは絶対にキャッシュしない
-     （現場で入力したデータが古いままで表示される事故を防ぐ）
+   - データ通信（Supabase の /rest/v1/ など）や /files/ /api/ などの動的リクエストは
+     絶対にキャッシュしない（現場で入力したデータが古いままで表示される事故を防ぐ）
    ========================================================= */
 'use strict';
 
-var CACHE_NAME = 'prodlog-shell-v3';
+var CACHE_NAME = 'prodlog-shell-v4';
 
 var SHELL_ASSETS = [
   './',
@@ -33,12 +33,13 @@ function isDynamicRequest(url, request) {
 
   var path = url.pathname;
 
-  // データAPI・ファイル配信は常に最新を取得
-  if (path.indexOf('/tables/') !== -1) return true;
+  // データ通信・ファイル配信は常に最新を取得（キャッシュしない）
+  if (path.indexOf('/rest/') !== -1) return true;   // Supabase REST API
+  if (path.indexOf('/tables/') !== -1) return true; // 旧 Table API
   if (path.indexOf('/files/') !== -1) return true;
   if (path.indexOf('/api/') !== -1) return true;
 
-  // 別オリジン（CDN / Chart.js など）はブラウザに任せる
+  // 別オリジン（Supabase / CDN / Chart.js など）はブラウザに任せる
   if (url.origin !== self.location.origin) return true;
 
   return false;
