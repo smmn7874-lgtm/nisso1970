@@ -91,6 +91,16 @@ input, select, textarea { font-family: inherit; font-size: inherit; color: inher
   background: rgba(255, 255, 255, .18);
   font-size: 20px;
 }
+/* 会社ロゴ（白背景の画像）。ヘッダーの濃い青の上でも見えるよう、白い角丸の台に載せる */
+.brand-logo {
+  width: 40px; height: 40px; flex: 0 0 40px;
+  border-radius: 11px;
+  background: #fff;
+  object-fit: contain;
+  padding: 3px;
+  box-sizing: border-box;
+}
+
 .brand-text h1 { font-size: 19px; letter-spacing: .02em; }
 .brand-sub {
   font-size: 11px; letter-spacing: .16em; text-transform: uppercase;
