@@ -271,7 +271,6 @@
     });
   }
 
-   
   /* ---------- 画面切り替え ---------- */
   var VIEWS = ['home', 'entry', 'records', 'analytics', 'master', 'target'];
 
@@ -543,6 +542,7 @@
     var sel = $('productSelect');
     if (sel) sel.classList.toggle('is-placeholder', !sel.value);
 
+
     updateQtySummary();
   }
 
@@ -682,7 +682,6 @@
     return '';
   }
 
-   
   async function submitForm(event) {
     event.preventDefault();
     if (state.saving) return;
@@ -1032,16 +1031,25 @@
   }
 
   /* ---------- 生産目標のCSV出力 ----------------------------------------- */
-  // 生産目標（product_targets）を全件出力する。1行＝日付・ライン・品名・担当の1組
+  // 生産目標（product_targets）をCSV出力する。1行＝日付・ライン・品名・担当の1組（作業事故列を含む）
+  // 出力月（input type="month"）を指定した場合はその月だけ、空欄の場合は全件を出力する。過去の月も指定できる。
   async function exportTargetCsv() {
+    var month = ($('targetExportMonth').value || '').trim();
+    if (month && !/^\d{4}-\d{2}$/.test(month)) {
+      toast('出力する月を正しく選んでください', 'error');
+      return;
+    }
+
     await loadTargets();
     if (!state.targetsOk) {
       toast('目標の読み込みに失敗したためCSVを出力できません', 'error');
       return;
     }
-    var rows = state.targets.slice();
+    var rows = state.targets.filter(function (t) {
+      return !month || String(t.work_date || '').indexOf(month + '-') === 0;
+    });
     if (!rows.length) {
-      toast('出力できる生産目標がありません', 'error');
+      toast(month ? month.replace('-', '年') + '月の生産目標はありません' : '出力できる生産目標がありません', 'error');
       return;
     }
 
@@ -1052,7 +1060,7 @@
         String(a.staff || '').localeCompare(String(b.staff || ''), 'ja');
     });
 
-    var header = ['日付', '生産ライン', '品名', '担当', '目標', '実績', '達成率', '目標未達成の理由'];
+    var header = ['日付', '生産ライン', '作業事故', '品名', '担当', '目標', '実績', '達成率', '目標未達成の理由'];
     var lines = [header.map(csvCell).join(',')];
 
     rows.forEach(function (t) {
@@ -1062,6 +1070,7 @@
       lines.push([
         t.work_date || '',
         t.line || '',
+        t.has_work_accident === true ? 'あり' : 'なし',
         productLabel(t.product),
         t.staff || '',
         target,
@@ -1075,9 +1084,9 @@
     var blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
     var url = URL.createObjectURL(blob);
     var a = document.createElement('a');
-    var stamp = todayISO().replace(/-/g, '');
+    var stamp = month ? month.replace('-', '') : todayISO().replace(/-/g, '');
     a.href = url;
-    a.download = '生産目標_' + stamp + '.csv';
+    a.download = '生産目標_' + (month ? month.replace('-', '') + '_' : '') + stamp + '.csv';
     document.body.appendChild(a);
     a.click();
     document.body.removeChild(a);
@@ -1465,6 +1474,7 @@
       }
     }
   }
+
   /* ---------- 接続状態 ------------------------------------------------- */
   function setConnState(kind, label) {
     var el = $('connState');
@@ -1499,7 +1509,6 @@
     }
   }
 
-  /* ---------- 起動 ----------------------------------------------------- */
   /* ---------- 個人生産目標 ---------------------------------------------- */
   // 目標・実績は手入力で保存する（品名ごとに1件・期間の指定なし）。
   // 記録からの自動計算は行わない。
@@ -1537,6 +1546,64 @@
   function renderTargetPanel() {
     if (!$('targetDate').value) $('targetDate').value = todayISO();
     renderTargetSelect();
+    renderTargetTable();
+  }
+
+  // 生産目標の一覧表（新しい日付順）
+  function renderTargetTable() {
+    var body = $('targetBody');
+    if (!body) return;
+    // 一覧は直近1か月分だけ表示する（今日から1か月前の同じ日付以降）。CSVは全件のまま。
+    var monthAgo = new Date();
+    monthAgo.setMonth(monthAgo.getMonth() - 1);
+    var since = monthAgo.getFullYear() + '-' + pad2(monthAgo.getMonth() + 1) + '-' + pad2(monthAgo.getDate());
+    var rows = state.targets.filter(function (t) {
+      return String(t.work_date || '') >= since;
+    });
+    rows.sort(function (a, b) {
+      return String(b.work_date || '').localeCompare(String(a.work_date || '')) ||
+        String(a.line || '').localeCompare(String(b.line || ''), 'ja') ||
+        productLabel(a.product).localeCompare(productLabel(b.product), 'ja') ||
+        String(a.staff || '').localeCompare(String(b.staff || ''), 'ja');
+    });
+
+    body.innerHTML = rows.map(function (t) {
+      var target = hasValue(t.target_qty) ? num(t.target_qty) : null;
+      var actual = hasValue(t.actual_qty) ? num(t.actual_qty) : null;
+      var rate = target !== null && actual !== null && target > 0 ? Math.round(actual / target * 100) + '%' : '';
+      return '<tr data-target-id="' + esc(t.id) + '" title="タップすると入力欄に読み込みます">' +
+        '<td class="td-date">' + esc(fmtDateJP(t.work_date)) + '</td>' +
+        '<td><span class="pill pill-line">' + esc(t.line || '—') + '</span></td>' +
+        '<td>' + (t.has_work_accident === true ? '<span class="pill pill-accident">あり</span>' : '<span class="pill pill-safe">なし</span>') + '</td>' +
+        '<td><strong>' + esc(productLabel(t.product)) + '</strong>' +
+          (t.product ? '<div class="td-muted">品番 ' + esc(t.product) + '</div>' : '') + '</td>' +
+        '<td class="num">' + (target !== null ? fmt(target) : '<span class="td-muted">—</span>') + '</td>' +
+        '<td class="num td-qty">' + (actual !== null ? fmt(actual) : '<span class="td-muted">—</span>') + '</td>' +
+        '<td class="num">' + (rate || '<span class="td-muted">—</span>') + '</td>' +
+        '<td>' + esc(t.staff || '—') + '</td>' +
+        '<td>' + esc(t.reason || '') + '</td>' +
+        '<td class="actions-col"><span class="row-actions">' +
+          '<button type="button" class="icon-btn" data-action="edit">編集</button>' +
+          '<button type="button" class="icon-btn is-danger" data-action="delete">削除</button>' +
+        '</span></td>' +
+      '</tr>';
+    }).join('');
+
+    $('targetEmpty').hidden = rows.length > 0;
+    $('targetCountLabel').textContent = fmt(rows.length) + ' 件';
+  }
+
+  // 一覧の行を入力欄に読み込む（日付・ライン・品名・担当を合わせ、目標・実績・理由を表示）
+  function loadTargetRowToForm(id) {
+    var t = state.targets.find(function (x) { return x.id === id; });
+    if (!t) return;
+    $('targetDate').value = t.work_date || todayISO();
+    $('targetLine').value = t.line || '包装機';
+    renderTargetSelect();
+    $('targetProduct').value = t.product || '';
+    $('targetStaff').value = t.staff || '';
+    fillTargetInputs();
+    window.scrollTo({ top: 0, behavior: 'smooth' });
   }
 
   // 生産ラインを選ぶと、そのラインの有効な品名だけを品名のプルダウンに並べる
@@ -1561,8 +1628,8 @@
     $('targetQty').value = t && hasValue(t.target_qty) ? String(num(t.target_qty)) : '';
     $('actualQty').value = t && hasValue(t.actual_qty) ? String(num(t.actual_qty)) : '';
     $('targetReason').value = t && t.reason ? String(t.reason) : '';
+    $('workAccident').value = t && t.has_work_accident === true ? 'あり' : 'なし';
   }
-
 
   // 朝の目標（target_qty）または夕方の実績（actual_qty）を1項目だけ保存する。
   // 同じ組の行があれば、その項目だけを PATCH で更新する（もう一方の項目は消さない）
@@ -1599,11 +1666,13 @@
       if (existing) {
         var fields = {};
         fields[field] = qty;
+        fields.has_work_accident = $('workAccident').value === 'あり';
         if (reason !== '') fields.reason = reason;
         await API.patch(T_TARGET, existing.id, fields);
       } else {
         var data = { work_date: k.date, line: k.line, product: k.product, staff: k.staff };
         data[field] = qty;
+        data.has_work_accident = $('workAccident').value === 'あり';
         if (reason !== '') data.reason = reason;
         await API.create(T_TARGET, data);
       }
@@ -1615,17 +1684,61 @@
     }
     await loadTargets();
     fillTargetInputs();
+    renderTargetTable();
   }
-  /* ---------- 選択中の品名へ移動 ---------------------------------------- */
-  // 編集ボタンで入力欄に値を入れた後、画面を入力フォームの品名欄まで送る
-  // （fillForm から呼ばれる。定義がないと編集ボタンでエラーになるため追加）
-  function scrollToSelectedProduct() {
-    setTimeout(function () {
-      var el = $('productSelect');
-      if (el && typeof el.scrollIntoView === 'function') {
-        el.scrollIntoView({ behavior: 'smooth', block: 'center' });
-      }
-    }, 350);
+
+  // 一覧の操作：行をタップ・「編集」は入力欄へ読み込み、「削除」は確認とパスコードの後に削除
+  async function handleTargetAction(event) {
+    var row = event.target.closest('tr[data-target-id]');
+    if (!row) return;
+    var id = row.dataset.targetId;
+    var btn = event.target.closest('[data-action]');
+
+    if (!btn) {
+      loadTargetRowToForm(id);
+      return;
+    }
+    if (btn.dataset.action === 'edit') {
+      loadTargetRowToForm(id);
+      toast('入力欄に読み込みました。直したあと「目標を保存」または「実績を保存」を押してください', 'success');
+      return;
+    }
+    if (btn.dataset.action === 'delete') {
+      await deleteTarget(id, btn);
+    }
+  }
+
+  // 生産目標を1件削除する（確認ダイアログ → パスコード → 削除）
+  async function deleteTarget(id, btn) {
+    var t = state.targets.find(function (x) { return x.id === id; });
+    if (!t) return;
+
+    var ok = await askConfirm({
+      title: '生産目標を削除しますか？',
+      body: fmtDateJP(t.work_date) + ' ' + (t.line || '') + ' / ' + productLabel(t.product) +
+            ' / ' + (t.staff || '') + ' の目標・実績を削除します。この操作は元に戻せません。',
+      okLabel: '削除する'
+    });
+    if (!ok) return;
+
+    var passed = await askPasscode();
+    if (!passed) {
+      toast('パスコードが確認できなかったため、削除しませんでした', 'error');
+      return;
+    }
+
+    btn.disabled = true;
+    try {
+      await API.remove(T_TARGET, id);
+      toast('生産目標を削除しました', 'success');
+    } catch (error) {
+      toast(error.message || '削除に失敗しました', 'error');
+      btn.disabled = false;
+      return;
+    }
+    await loadTargets();
+    fillTargetInputs();
+    renderTargetTable();
   }
 
   function bindEvents() {
@@ -1742,6 +1855,7 @@
     });
     $('btnExport').addEventListener('click', exportCsv);
     $('btnTargetExport').addEventListener('click', exportTargetCsv);
+    $('targetBody').addEventListener('click', handleTargetAction);
     $('btnAnalyticsExport').addEventListener('click', exportAnalyticsCsv);
     $('btnLoadMore').addEventListener('click', function () {
       state.shown += PAGE_SIZE;
