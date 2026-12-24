@@ -271,6 +271,7 @@
     });
   }
 
+   
   /* ---------- 画面切り替え ---------- */
   var VIEWS = ['home', 'entry', 'records', 'analytics', 'master', 'target'];
 
@@ -542,7 +543,6 @@
     var sel = $('productSelect');
     if (sel) sel.classList.toggle('is-placeholder', !sel.value);
 
-
     updateQtySummary();
   }
 
@@ -682,6 +682,7 @@
     return '';
   }
 
+   
   async function submitForm(event) {
     event.preventDefault();
     if (state.saving) return;
@@ -1464,7 +1465,6 @@
       }
     }
   }
-
   /* ---------- 接続状態 ------------------------------------------------- */
   function setConnState(kind, label) {
     var el = $('connState');
@@ -1615,6 +1615,17 @@
     }
     await loadTargets();
     fillTargetInputs();
+  }
+  /* ---------- 選択中の品名へ移動 ---------------------------------------- */
+  // 編集ボタンで入力欄に値を入れた後、画面を入力フォームの品名欄まで送る
+  // （fillForm から呼ばれる。定義がないと編集ボタンでエラーになるため追加）
+  function scrollToSelectedProduct() {
+    setTimeout(function () {
+      var el = $('productSelect');
+      if (el && typeof el.scrollIntoView === 'function') {
+        el.scrollIntoView({ behavior: 'smooth', block: 'center' });
+      }
+    }, 350);
   }
 
   function bindEvents() {
