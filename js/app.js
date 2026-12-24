@@ -1277,6 +1277,40 @@
     $('summaryEmpty').hidden = keys.length > 0;
   }
 
+  /* ---------- 品名マスタのCSV出力 --------------------------------------- */
+  // 品名マスタを全件出力する。1行＝品番・生産ライン・品名・状態の1組（品名は登録どおりの表記）
+  function exportMasterCsv() {
+    var rows = state.products.slice();
+    if (!rows.length) {
+      toast('出力できる品名がありません', 'error');
+      return;
+    }
+
+    var header = ['品番', '生産ライン', '品名', '状態'];
+    var lines = [header.map(csvCell).join(',')];
+
+    rows.forEach(function (p) {
+      lines.push([
+        p.code || '',
+        p.line || '',
+        p.name || '',
+        p.active === false ? '無効' : '有効'
+      ].map(csvCell).join(','));
+    });
+
+    var csv = '\ufeff' + lines.join('\r\n');
+    var blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
+    var url = URL.createObjectURL(blob);
+    var a = document.createElement('a');
+    a.href = url;
+    a.download = '品名マスタ_' + todayISO().replace(/-/g, '') + '.csv';
+    document.body.appendChild(a);
+    a.click();
+    document.body.removeChild(a);
+    setTimeout(function () { URL.revokeObjectURL(url); }, 1000);
+    toast(rows.length + '件の品名をCSV出力しました', 'success');
+  }
+
   /* ---------- マスタ --------------------------------------------------- */
   function renderMaster() {
     var body = $('masterBody');
@@ -1725,6 +1759,7 @@
     $('btnActualSave').addEventListener('click', function () { saveTargetField('actual_qty', $('btnActualSave')); });
     $('btnMasterCancel').addEventListener('click', resetMasterForm);
     $('masterBody').addEventListener('click', handleMasterAction);
+    $('btnMasterExport').addEventListener('click', exportMasterCsv);
 
     // 手動の「更新」ボタン
     $('btnRefresh').addEventListener('click', function () {
