@@ -25,7 +25,7 @@
 
 <header class="app-header">
   <div class="brand">
-        <img class="brand-logo" src="images/logo.png" alt="" width="40" height="40">
+    <img class="brand-logo" src="images/logo.png" alt="" width="40" height="40">
     <div class="brand-text">
       <h1>生産数記録</h1>
       <p class="brand-sub">Production Log</p>
@@ -158,6 +158,13 @@
           <label for="actualQty">実績</label>
           <input type="text" inputmode="numeric" id="actualQty" placeholder="実績を入力">
         </div>
+        <div class="field">
+          <label for="workAccident">作業事故</label>
+          <select id="workAccident">
+            <option value="なし" selected>なし</option>
+            <option value="あり">あり</option>
+          </select>
+        </div>
         <div class="field field-wide">
           <label for="targetReason">目標未達成の理由（任意）</label>
           <input type="text" id="targetReason" placeholder="例: 材料の到着遅れ、設備停止 など">
@@ -170,13 +177,52 @@
       <p class="form-error" id="targetError" role="alert" hidden></p>
     </form>
 
-    <div class="form-actions form-actions-left">
-      <button type="button" class="primary-btn" id="btnTargetExport">生産目標をCSV出力</button>
+    <div class="card target-list-card">
+      <div class="field-head">
+        <h3 class="panel-title">登録済みの生産目標</h3>
+        <span class="td-muted" id="targetCountLabel">0 件</span>
+      </div>
+      <p class="td-muted">直近1か月分を表示しています（CSVは全件）。「編集」または行をタップすると入力欄に読み込みます。削除にはパスコードが必要です。</p>
+      <div class="table-wrap table-wrap-flat">
+        <table class="data-table" id="targetTable">
+          <caption class="sr-only">生産目標の一覧</caption>
+          <thead>
+            <tr>
+              <th scope="col">日付</th>
+              <th scope="col">生産ライン</th>
+              <th scope="col">作業事故</th>
+              <th scope="col">品名</th>
+              <th scope="col" class="num">目標</th>
+              <th scope="col" class="num">実績</th>
+              <th scope="col" class="num">達成率</th>
+              <th scope="col">担当</th>
+              <th scope="col">目標未達成の理由</th>
+              <th scope="col" class="actions-col">操作</th>
+            </tr>
+          </thead>
+          <tbody id="targetBody"></tbody>
+        </table>
+      </div>
+      <div class="empty-state empty-block" id="targetEmpty" hidden>
+        生産目標がまだ登録されていません。上のフォームから入力してください。
+      </div>
+    </div>
+
+    <div class="card">
+      <h3 class="panel-title">生産目標のCSV出力</h3>
+      <p class="td-muted">カレンダーで出力する月を選びます。過去の月も選べます。月を空にすると全件を出力します。</p>
+      <div class="form-actions form-actions-left">
+        <label class="field-inline" for="targetExportMonth">
+          <span>出力する月</span>
+          <input type="month" id="targetExportMonth" autocomplete="off">
+        </label>
+        <button type="button" class="primary-btn" id="btnTargetExport">生産目標をCSV出力</button>
+      </div>
     </div>
 
   </section>
 
-    <!-- ============ 入力 ============ -->
+  <!-- ============ 入力 ============ -->
   <section id="view-entry" class="view" aria-labelledby="entryHeading">
     <button type="button" class="back-btn" data-goto="home">‹ ホームへ戻る</button>
     <h2 id="entryHeading" class="view-title">生産数入力</h2>
@@ -235,353 +281,3 @@
               <button type="button" class="seg" data-value="水口">水口</button>
               <button type="button" class="seg" data-value="飯塚">飯塚</button>
               <button type="button" class="seg" data-value="千田">千田</button>
-              <button type="button" class="seg" data-value="井上">井上</button>
-              <button type="button" class="seg" data-value="無し">無し</button>
-            </div>
-            <input type="hidden" id="prepStaff" name="prep_staff" value="">
-          </div>
-
-          <div class="field-grid field-grid-round">
-
-            <div class="field field-narrow">
-              <label for="roundNo">仕込回数</label>
-              <input type="text" id="roundNo" name="round_no" inputmode="numeric" autocomplete="off" placeholder="回数を入力">
-            </div>
-
-            <div class="field field-lot">
-              <label for="lot">ロット</label>
-              <input type="text" id="lot" name="lot" placeholder="ロットを入力">
-            </div>
-
-            <div class="field field-qty">
-              <label for="quantity">生産数</label>
-              <input type="text" id="quantity" name="quantity" inputmode="numeric" autocomplete="off" placeholder="生産数を入力">
-            </div>
-          </div>
-
-        </fieldset>
-
-        <fieldset class="fieldset">
-          <legend class="legend">作業者・時間</legend>
-
-          <div class="field">
-            <span class="field-label" id="operatorLabel">作業者名（複数選択可）</span>
-            <div class="segmented" role="group" aria-labelledby="operatorLabel" id="operatorGroup" data-multi="1">
-              <button type="button" class="seg" data-value="水口">水口</button>
-              <button type="button" class="seg" data-value="飯塚">飯塚</button>
-              <button type="button" class="seg" data-value="千田">千田</button>
-              <button type="button" class="seg" data-value="井上">井上</button>
-            </div>
-            <input type="hidden" id="operator" name="operator" value="">
-          </div>
-
-          <p class="field-hint" id="hourHint">時刻は1時間単位で選びます（例: 08:00）</p>
-
-          <div class="field-grid">
-            <div class="field">
-              <label for="startTime">開始時刻</label>
-              <select id="startTime" name="start_time" aria-describedby="hourHint"><option value="">--:--</option></select>
-            </div>
-            <div class="field">
-              <label for="endTime">終了時刻</label>
-              <select id="endTime" name="end_time" aria-describedby="hourHint"><option value="">--:--</option></select>
-            </div>
-            <div class="field">
-              <label for="workHours">稼働時間（自動計算）</label>
-              <input type="text" id="workHours" readonly tabindex="-1" placeholder="—">
-            </div>
-          </div>
-
-          <div class="field">
-            <label for="note">備考</label>
-            <textarea id="note" name="note" rows="2" placeholder="セメンコートPlus用混和液生産 / 新商品～生産など詳細を記入"></textarea>
-          </div>
-
-          <div class="field">
-            <span class="field-label" id="statusLabel">記録ステータス</span>
-            <div class="segmented segmented-sm" role="group" aria-labelledby="statusLabel" id="statusGroup">
-              <button type="button" class="seg is-active" data-value="確定">確定</button>
-              <button type="button" class="seg" data-value="仮入力">仮入力</button>
-            </div>
-            <input type="hidden" id="status" name="status" value="確定">
-          </div>
-        </fieldset>
-
-        <div class="form-actions">
-          <button type="button" class="ghost-btn ghost-btn-lg" id="btnClearForm">入力をクリア</button>
-          <button type="submit" class="primary-btn primary-btn-lg" id="btnSave">
-            <span class="btn-label">記録を保存</span>
-          </button>
-        </div>
-        <p class="form-error" id="formError" role="alert" hidden></p>
-      </form>
-
-      <!-- 本日のサマリ -->
-      <aside class="card todayPanel" aria-labelledby="todayPanelHeading">
-        <h3 id="todayPanelHeading" class="panel-title">本日の実績</h3>
-        <p class="panel-date" id="todayPanelDate">—</p>
-
-        <div class="mini-kpi">
-          <span class="mini-kpi-label">生産数合計</span>
-          <strong class="mini-kpi-value" id="todayQty">0</strong>
-        </div>
-        <div class="mini-kpi">
-          <span class="mini-kpi-label">記録件数</span>
-          <strong class="mini-kpi-value" id="todayCount">0</strong>
-        </div>
-
-        <h4 class="panel-subtitle">本日の記録</h4>
-        <ul class="todayList" id="todayList">
-          <li class="empty-state">まだ記録がありません</li>
-        </ul>
-
-        <div class="panel-actions">
-          <button type="button" class="ghost-btn" data-goto="records">記録一覧を見る</button>
-          <button type="button" class="ghost-btn" data-goto="analytics">集計を見る</button>
-        </div>
-      </aside>
-    </div>
-  </section>
-
-
-  <!-- ============ 記録一覧 ============ -->
-  <section id="view-records" class="view" aria-labelledby="recordsHeading" hidden>
-    <button type="button" class="back-btn" data-goto="home">‹ ホームへ戻る</button>
-    <h2 id="recordsHeading" class="view-title">記録一覧</h2>
-
-    <div class="filterbar card">
-      <div class="filter">
-        <label for="filterFrom">開始日</label>
-        <input type="date" id="filterFrom">
-      </div>
-      <div class="filter">
-        <label for="filterTo">終了日</label>
-        <input type="date" id="filterTo">
-      </div>
-      <div class="filter">
-            <label for="filterLine">ライン</label>
-            <select id="filterLine">
-              <option value="">すべて</option>
-              <option value="包装機">包装機</option>
-              <option value="手詰め">手詰め</option>
-              <option value="液物">液物</option>
-            </select>
-      </div>
-      <div class="filter filter-grow">
-              <label for="filterSearch">検索（品名・ロット・担当者）</label>
-        <input type="search" id="filterSearch" placeholder="キーワードを入力">
-      </div>
-      <div class="filter filter-actions">
-        <button type="button" class="ghost-btn" id="btnFilterReset">リセット</button>
-        <button type="button" class="primary-btn" id="btnExport">CSV出力</button>
-      </div>
-    </div>
-
-    <div class="kpi-row" id="kpiRow">
-      <div class="kpi">
-        <span class="kpi-label">総生産数</span>
-        <strong class="kpi-value" id="kpiTotal">0</strong>
-      </div>
-      <div class="kpi">
-        <span class="kpi-label">記録件数</span>
-        <strong class="kpi-value" id="kpiCount">0</strong>
-      </div>
-    </div>
-
-    <div class="table-wrap card">
-      <table class="data-table" id="recordsTable">
-        <caption class="sr-only">生産数記録の一覧</caption>
-        <thead>
-          <tr>
-            <th scope="col">稼働日</th>
-            <th scope="col">ライン</th>
-            <th scope="col">品名</th>
-            <th scope="col" class="num">仕込み回数</th>
-            <th scope="col" class="num">生産数</th>
-            <th scope="col">仕込担当者</th>
-            <th scope="col">作業者</th>
-            <th scope="col">状態</th>
-            <th scope="col" class="actions-col">操作</th>
-          </tr>
-        </thead>
-        <tbody id="recordsBody"></tbody>
-      </table>
-      <div class="empty-state empty-block" id="recordsEmpty" hidden>
-        条件に一致する記録がありません。
-      </div>
-      <div class="table-foot">
-        <span id="recordsCountLabel">0 件</span>
-        <button type="button" class="ghost-btn" id="btnLoadMore" hidden>さらに読み込む</button>
-      </div>
-    </div>
-  </section>
-
-  <!-- ============ 集計 ============ -->
-  <section id="view-analytics" class="view" aria-labelledby="analyticsHeading" hidden>
-    <button type="button" class="back-btn" data-goto="home">‹ ホームへ戻る</button>
-    <h2 id="analyticsHeading" class="view-title">集計</h2>
-
-    <div class="range-switch" role="group" aria-label="集計期間">
-      <button type="button" class="seg" data-days="1">1日</button>
-      <button type="button" class="seg is-active" data-days="7">1週間</button>
-      <button type="button" class="seg" data-days="30">1ヵ月</button>
-      <button type="button" class="seg" data-days="90">3ヶ月</button>
-      <button type="button" class="seg" data-days="180">半年</button>
-      <button type="button" class="seg" data-days="365">1年</button>
-      <button type="button" class="seg" data-days="730">2年</button>
-      <button type="button" class="seg" data-days="1095">3年</button>
-    </div>
-
-    <div class="panel-actions analytics-actions">
-      <button type="button" class="primary-btn" id="btnAnalyticsExport">選択期間をCSV出力</button>
-    </div>
-
-    <div class="chart-grid">
-      <div class="card chart-card chart-wide">
-        <h3 class="panel-title" id="dailyTitle">日別の生産数</h3>
-        <div class="chart-box"><canvas id="chartDaily" aria-label="日別の生産数の棒グラフ" role="img"></canvas></div>
-      </div>
-      <div class="card chart-card">
-        <h3 class="panel-title">ライン別の生産数</h3>
-        <div class="chart-box"><canvas id="chartLine" aria-label="ライン別の生産数ドーナツグラフ" role="img"></canvas></div>
-      </div>
-    </div>
-
-    <div class="card summary-card">
-        <h3 class="panel-title">品名別の実績</h3>
-      <div class="table-wrap table-wrap-flat">
-        <table class="data-table data-table-fit" id="productSummaryTable">
-          <caption class="sr-only">品名別の生産実績</caption>
-          <thead>
-            <tr>
-              <th scope="col">品名</th>
-              <th scope="col">生産ライン</th>
-              <th scope="col" class="num">生産数</th>
-            </tr>
-          </thead>
-          <tbody id="productSummaryBody"></tbody>
-        </table>
-      </div>
-      <div class="empty-state empty-block" id="summaryEmpty" hidden>集計対象のデータがありません。</div>
-    </div>
-  </section>
-
-  <!-- ============ マスタ ============ -->
-  <section id="view-master" class="view" aria-labelledby="masterHeading" hidden>
-    <button type="button" class="back-btn" data-goto="home">‹ ホームへ戻る</button>
-    <h2 id="masterHeading" class="view-title">品名マスタ</h2>
-
-    <form id="masterForm" class="card masterForm" novalidate autocomplete="off">
-      <input type="hidden" id="masterId" value="">
-      <div class="field-grid field-grid-4">
-        <div class="field">
-          <label for="mCode">品番（管理番号）</label>
-          <input type="text" id="mCode" placeholder="例: 001" required>
-        </div>
-        <div class="field">
-          <label for="mLine">生産ライン</label>
-          <select id="mLine">
-            <option value="">（未設定）</option>
-            <option value="包装機">包装機</option>
-            <option value="手詰め">手詰め</option>
-            <option value="液物">液物</option>
-            <option value="その他">その他</option>
-          </select>
-        </div>
-        <div class="field">
-          <label for="mName">品名</label>
-          <input type="text" id="mName" placeholder="例: イチバン">
-        </div>
-      </div>
-      <div class="form-actions form-actions-left">
-        <button type="submit" class="primary-btn" id="btnMasterSave">品名を追加</button>
-        <button type="button" class="ghost-btn" id="btnMasterCancel" hidden>編集をやめる</button>
-      </div>
-      <p class="form-error" id="masterError" role="alert" hidden></p>
-    </form>
-
-    <div class="card">
-      <div class="panel-actions analytics-actions">
-        <button type="button" class="primary-btn" id="btnMasterExport">品名マスタをCSV出力</button>
-      </div>
-      <div class="table-wrap table-wrap-flat">
-        <table class="data-table" id="masterTable">
-          <caption class="sr-only">品名マスタの一覧</caption>
-          <thead>
-            <tr>
-              <th scope="col">品番</th>
-              <th scope="col">生産ライン</th>
-              <th scope="col">品名</th>
-              <th scope="col">状態</th>
-              <th scope="col" class="actions-col">操作</th>
-            </tr>
-          </thead>
-          <tbody id="masterBody"></tbody>
-        </table>
-      </div>
-      <div class="empty-state empty-block" id="masterEmpty" hidden>
-        品名がまだ登録されていません。上のフォームから追加してください。
-      </div>
-    </div>
-  </section>
-
-</main>
-
-<div class="toast" id="toast" role="status" aria-live="polite"></div>
-
-<!-- PWA: ホーム画面への追加をうながすバナー（未インストール時のみ表示） -->
-<div class="install-banner" id="installBanner" hidden>
-  <div class="install-icon" aria-hidden="true">
-    <img src="icons/icon-192.png" alt="" width="40" height="40">
-  </div>
-  <div class="install-copy">
-    <strong class="install-title">スマホアプリとして使う</strong>
-    <p class="install-desc" id="installDesc">ホーム画面に追加すると、アプリのように全画面で起動できます。</p>
-    <ol class="install-steps" id="installSteps" hidden>
-      <li>画面下（または右上）の共有ボタン <span aria-hidden="true">⤴</span> をタップ</li>
-      <li>「ホーム画面に追加」を選択</li>
-      <li>右上の「追加」をタップ</li>
-    </ol>
-  </div>
-  <div class="install-actions">
-    <button type="button" class="primary-btn install-ok" id="installAccept" hidden>追加する</button>
-    <button type="button" class="ghost-btn install-close" id="installDismiss" aria-label="バナーを閉じる">閉じる</button>
-  </div>
-</div>
-
-<dialog id="confirmDialog" class="dialog">
-  <form method="dialog">
-    <h3 class="dialog-title" id="confirmTitle">確認</h3>
-    <p class="dialog-body" id="confirmBody">実行しますか？</p>
-    <div class="dialog-actions">
-      <button type="button" class="ghost-btn" id="confirmCancel" value="cancel">キャンセル</button>
-      <button type="button" class="danger-btn" id="confirmOk" value="ok">削除する</button>
-    </div>
-  </form>
-</dialog>
-
-<!-- 記録の削除に使うパスコード入力（誤削除の防止） -->
-<dialog id="passDialog" class="dialog">
-  <form id="passForm" novalidate autocomplete="off">
-    <h3 class="dialog-title">パスコードを入力</h3>
-    <p class="dialog-body">記録を削除するにはパスコードが必要です。</p>
-    <div class="field">
-      <label for="passInput">パスコード</label>
-      <input type="password" id="passInput" inputmode="numeric" autocomplete="off">
-    </div>
-    <p class="form-error" id="passError" role="alert" hidden></p>
-    <div class="dialog-actions">
-      <button type="button" class="ghost-btn" id="passCancel">キャンセル</button>
-      <button type="submit" class="danger-btn" id="passOk">削除する</button>
-    </div>
-  </form>
-</dialog>
-
-<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
-<script src="js/config.js"></script>
-<script src="js/api.js"></script>
-<script src="js/app.js"></script>
-<script src="js/pwa.js"></script>
-</body>
-</html>
-  
