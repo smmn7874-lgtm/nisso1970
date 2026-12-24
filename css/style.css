@@ -617,6 +617,8 @@ select {
   border-top: 1px solid var(--border);
 }
 .form-actions-left { justify-content: flex-start; border-top: 0; padding-top: 12px; margin-top: 0; }
+.field-inline { display: inline-flex; align-items: center; gap: 8px; font-weight: 700; }
+.field-inline input[type="month"] { min-height: 44px; padding: 6px 10px; border: 1px solid var(--line, #cfd6dd); border-radius: 8px; font: inherit; }
 
 .form-banner {
   display: flex; align-items: center; justify-content: space-between;
@@ -779,6 +781,7 @@ select {
 .pill-line { background: var(--brand-light); color: var(--brand-dark); }
 .pill-confirmed { background: var(--good-light); color: var(--good); }
 .pill-draft { background: var(--warn-light); color: var(--warn); }
+.pill-safe { background: var(--good-light); color: var(--good); }
 .pill-reason { background: var(--defect-light); color: var(--defect); }
 
 .row-actions { display: inline-flex; gap: 6px; justify-content: flex-end; }
