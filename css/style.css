@@ -1101,3 +1101,9 @@ body.has-install-banner .toast { bottom: 190px; }
     transition-duration: .001ms !important;
   }
 }
+
+/* 生産目標CSV出力：月と担当者を横に並べ、ボタンはその下の左端に揃える */
+.export-controls { display: flex; flex-wrap: wrap; align-items: center; gap: 12px 24px; }
+.export-controls .field-inline span { white-space: nowrap; }
+.export-controls .field-inline select { min-height: 44px; min-width: 120px; padding: 6px 10px; border: 1px solid var(--line, #cfd6dd); border-radius: 8px; font: inherit; }
+.export-actions { display: flex; justify-content: flex-start; margin-top: 16px; }
