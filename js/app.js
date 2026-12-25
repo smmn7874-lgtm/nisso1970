@@ -291,12 +291,15 @@
     });
     if (!opts.keepScroll) window.scrollTo({ top: 0, behavior: 'smooth' });
 
-    // URLハッシュに同期（リロード・共有・戻るボタンで同じ画面を開ける）
+        // URLハッシュに同期（リロード・共有で同じ画面を開ける）。
+    // 画面を切り替えた時は履歴に1件積むので、ブラウザ・スマホの「戻る」で前の画面に戻れる。
+    // 戻る操作で移動した時（skipHash）は履歴を増やさない。
     if (!opts.skipHash) {
       var hash = name === 'home' ? location.pathname + location.search : '#' + name;
       if (location.hash !== (name === 'home' ? '' : '#' + name)) {
         try {
-          history.replaceState(null, '', hash);
+          if (opts.replaceHistory) history.replaceState({ app: true }, '', hash);
+          else history.pushState({ app: true }, '', hash);
         } catch (historyError) {
           /* file:// などで失敗しても致命的ではない */
         }
