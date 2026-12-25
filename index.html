@@ -208,24 +208,28 @@
       </div>
     </div>
 
-    <div class="card">
+        <div class="card">
       <h3 class="panel-title">生産目標のCSV出力</h3>
-      <p class="td-muted">カレンダーで出力する月を選びます。過去の月も選べます。月を空にすると全件を出力します。</p>
+      <p class="td-muted">出力する月と担当者を選びます。過去の月も選べます。月を空にすると全件、担当者を「全員」にすると全担当者を出力します。</p>
       <div class="form-actions form-actions-left">
         <label class="field-inline" for="targetExportMonth">
           <span>出力する月</span>
           <input type="month" id="targetExportMonth" autocomplete="off">
         </label>
+        <label class="field-inline" for="targetExportStaff">
+          <span>担当者</span>
+          <select id="targetExportStaff">
+            <option value="" selected>全員</option>
+            <option value="水口">水口</option>
+            <option value="飯塚">飯塚</option>
+            <option value="千田">千田</option>
+          </select>
+        </label>
+      </div>
+      <div class="form-actions form-actions-left">
         <button type="button" class="primary-btn" id="btnTargetExport">生産目標をCSV出力</button>
       </div>
     </div>
-
-  </section>
-
-  <!-- ============ 入力 ============ -->
-  <section id="view-entry" class="view" aria-labelledby="entryHeading">
-    <button type="button" class="back-btn" data-goto="home">‹ ホームへ戻る</button>
-    <h2 id="entryHeading" class="view-title">生産数入力</h2>
 
     <div class="entry-layout">
       <form id="entryForm" class="card enterForm" novalidate autocomplete="off">
