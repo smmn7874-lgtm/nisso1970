@@ -291,8 +291,8 @@
     });
     if (!opts.keepScroll) window.scrollTo({ top: 0, behavior: 'smooth' });
 
-        // URLハッシュに同期（リロード・共有で同じ画面を開ける）。
-    // 画面を切り替えた時は履歴に1件積むので、ブラウザ・スマホの「戻る」で前の画面に戻れる。
+    // URLハッシュに同期（リロード・共有で同じ画面を開ける）。
+    // 画面を切り替えた時は履歴に1件積むので、ブラウザ／スマホの「戻る」で前の画面に戻れる。
     // 戻る操作で移動した時（skipHash）は履歴を増やさない。
     if (!opts.skipHash) {
       var hash = name === 'home' ? location.pathname + location.search : '#' + name;
@@ -544,7 +544,6 @@
     // 品名が未選択（案内文を表示中）の時は、他の入力欄の案内文と同じ薄い色にする
     var sel = $('productSelect');
     if (sel) sel.classList.toggle('is-placeholder', !sel.value);
-
 
     updateQtySummary();
   }
@@ -1053,6 +1052,8 @@
       toast('出力する月を正しく選んでください', 'error');
       return;
     }
+    // 担当（空欄＝全員）。担当の絞り込みは月の絞り込みと組み合わせて使う
+    var staff = ($('targetExportStaff') ? $('targetExportStaff').value : '').trim();
 
     await loadTargets();
     if (!state.targetsOk) {
@@ -1060,10 +1061,13 @@
       return;
     }
     var rows = state.targets.filter(function (t) {
-      return !month || String(t.work_date || '').indexOf(month + '-') === 0;
+      if (month && String(t.work_date || '').indexOf(month + '-') !== 0) return false;
+      if (staff && String(t.staff || '') !== staff) return false;
+      return true;
     });
     if (!rows.length) {
-      toast(month ? month.replace('-', '年') + '月の生産目標はありません' : '出力できる生産目標がありません', 'error');
+      var scope = (month ? month.replace('-', '年') + '月' : '') + (staff ? staff + 'の' : '');
+      toast((scope ? scope : '') + '生産目標はありません', 'error');
       return;
     }
 
@@ -1100,7 +1104,7 @@
     var a = document.createElement('a');
     var stamp = month ? month.replace('-', '') : todayISO().replace(/-/g, '');
     a.href = url;
-    a.download = '生産目標_' + (month ? month.replace('-', '') + '_' : '') + stamp + '.csv';
+    a.download = '生産目標_' + (month ? month.replace('-', '') + '_' : '') + (staff ? staff + '_' : '') + stamp + '.csv';
     document.body.appendChild(a);
     a.click();
     document.body.removeChild(a);
@@ -1645,7 +1649,6 @@
     $('workAccident').value = t && t.has_work_accident === true ? 'あり' : 'なし';
   }
 
-
   // 朝の目標（target_qty）または夕方の実績（actual_qty）を1項目だけ保存する。
   // 同じ組の行があれば、その項目だけを PATCH で更新する（もう一方の項目は消さない）
   async function saveTargetField(field, btn) {
@@ -1762,7 +1765,14 @@
       tab.addEventListener('click', function () { switchView(tab.dataset.view); });
     });
     Array.prototype.forEach.call(document.querySelectorAll('[data-goto]'), function (btn) {
-      btn.addEventListener('click', function () { switchView(btn.dataset.goto); });
+      btn.addEventListener('click', function () {
+        // 「ホームへ戻る」はアプリ内の履歴を1つ戻す（戻る操作と同じ動きにする）
+        if (btn.dataset.goto === 'home' && history.state && history.state.app && viewFromHash() !== 'home') {
+          history.back();
+          return;
+        }
+        switchView(btn.dataset.goto);
+      });
     });
 
     // セグメント
@@ -1914,8 +1924,8 @@
       refreshShared({ throttle: false });
     });
 
-    // ブラウザの戻る/進む・URL直接指定に追従
-    window.addEventListener('hashchange', function () {
+    // ブラウザ・スマホの戻る/進む、URL直接指定に追従（hashchangeより確実にどちらも拾う）
+    window.addEventListener('popstate', function () {
       switchView(viewFromHash(), { skipHash: true });
     });
 
